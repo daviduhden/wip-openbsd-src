@@ -227,6 +227,10 @@ that no subagent changed files outside its assigned scope.
 
 - Change this file when a **general** convention changes.
 - Change a `SKILL.md` when a **specific procedure** changes.
+- Keep the contribution workflow and verification expectations in
+  `CONTRIBUTING.md` aligned with this file and the skills, and keep the
+  conduct expectations in `CODE_OF_CONDUCT.md` consistent with repository
+  policy.
 - When a component's layout changes, update every mapping table and path
   reference in this file and in the affected skills.
 - When a tool or procedure disappears, delete its instructions instead of
