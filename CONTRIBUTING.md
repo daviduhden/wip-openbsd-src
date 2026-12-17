@@ -10,44 +10,75 @@ Contributors are responsible for ensuring that their changes work as intended an
 
 ## Plan the change
 
-Read [AGENTS.md](AGENTS.md), [SKILLS.md](SKILLS.md) and
-[SECURITY.md](SECURITY.md). See the [architecture decisions](docs/consolidation.md)
-for the boundaries between the controller, operator socket and public commands.
-Describe the existing behavior, the intended result and any compatibility
-or recovery implications. Keep unrelated changes separate.
+Read [AGENTS.md](AGENTS.md), [README.md](README.md),
+[FETCHING.md](FETCHING.md), [docs/C99-MIGRATION.md](docs/C99-MIGRATION.md),
+[docs/agent-knowledge-validation.md](docs/agent-knowledge-validation.md), the
+relevant component documentation
+([libc/README.md](libc/README.md),
+[libc/ISO-C-STATUS.md](libc/ISO-C-STATUS.md),
+[ext4fs/README.md](ext4fs/README.md), and
+[stdckdint/README.md](stdckdint/README.md)), and the narrowest applicable
+skill under `.agents/skills/*/SKILL.md`.
 
-For static-only work, report what you inspected and which checks remain
-pending. Obtain explicit authorization before invoking GHC or Cabal, running
-project or dependency code, starting services or changing the host. A
-static review alone cannot qualify a build for deployment.
+This repository stages selected OpenBSD source and Xenocara components; it is
+not a copy of `/usr/src` or `/usr/xenocara`. Keep each component's upstream
+layout, copyright notices, licenses, and `$OpenBSD$` tags. New code is ISC
+unless the surrounding component states otherwise. Follow `style(9)`/KNF,
+C99, native OpenBSD and POSIX interfaces, and mdoc(7) conventions. Do not add
+external dependencies, GNU tools, or build mechanisms outside OpenBSD
+conventions. Keep manual pages in the same change as implementation updates.
 
-## Choose regression coverage
+New components, layout changes, or tool and procedure changes require updates
+to [README.md](README.md), [FETCHING.md](FETCHING.md), [AGENTS.md](AGENTS.md),
+and the affected skills. Keep changes small and focused.
 
-| Change | Review and verification |
-|---|---|
-| Configuration or credentials | Compare both TOML examples, CLI validation, daemon startup checks and the installed service profile. Include refused inputs and permission failures. |
-| Socket or CLI | Check UTF-8 byte lengths, wrong versions, truncated requests, stale IDs, lost acknowledgements and text and JSON output. Update the manual. |
-| Contact, group or public command | Exercise admission limits, delayed or invalidated messages, the selected chat, loss of role and an uncertain send after reservation. Review the integration fixture and read-only SQL against the prepared schemas. |
-| Persistence | Check both stores together, registry and markers, interrupted operations and stopped-service restore. Document any migration, permission or backup change. |
-| Transport or dependencies | Review both selected master commits, native gitlinks and patches. Test issuance and peer-selected relays independently. Recheck network behavior under proxy loss. |
-| Packaging | Run the staged install test and review the service, AppArmor, nftables and OpenBSD paths on their targets. |
+## Validate changes
 
-Use the [build instructions](INSTALL.md) and [manual validation matrix](docs/validation.md)
-for authorized checks. Each preparation resolves both upstream branches
-again. Retain the source record with the solver plan and identify which
-inputs each result covers. The hosted workflows are manual only. A hosted
-integration build still requires a separate private-relay run.
+Use static checks first and report only checks that actually ran. Build-system
+checks:
 
-## Prepare review evidence
+```sh
+./validate-make.sh check
+```
 
-Update one maintenance guide with a concrete decision or review technique.
-After authorization, use `python3 scripts/validate-agent-knowledge.py --scope worktree`
-or the [range procedure](SKILLS.md#reviewing-knowledge-changes) for a series
-of commits. Check the substance of the guidance in the actual diff.
+With a copy of the matching OpenBSD `/usr/share/mk`, expand the build graph:
 
-Summarize affected components, risks, rollback limits, exact platforms,
-checks performed and outstanding failures. Keep all test identities disposable
-and all relays private. Public example URIs are invalid fixtures. Exclude
-credentials, messages, live databases, invitation URIs and raw upstream
-diagnostics from review material. Report suspected security problems
-privately as described in [SECURITY.md](SECURITY.md).
+```sh
+OBSD_MK=/path/to/openbsd-7.9/usr/share/mk ./validate-make.sh check
+```
+
+Host-side tests use BSD make syntax (bmake on non-OpenBSD hosts) and clang:
+
+```sh
+bmake -C tests CC=clang run
+bmake -C libc/tests CC=clang run
+make test
+```
+
+`mandoc -T lint` is required for changed manual pages. Native builds and
+acceptance tests belong in a disposable OpenBSD environment; do not install
+over system binaries or modify the host without explicit authorization. Review
+[README.md](README.md), [FETCHING.md](FETCHING.md), and the component status
+documents for the validation matrix of each component.
+
+Every repository change requires an agent and skills synchronization review.
+Update the applicable `AGENTS.md` or `SKILL.md`, check local Markdown links
+and referenced paths, and run:
+
+```sh
+perl scripts/validate-agent-knowledge.pl --scope worktree
+prove tests/agent_knowledge_validator/test_validator.pl
+```
+
+Review `git diff --check`, `git status`, and the complete diff. Never report a
+check as passed unless it was executed.
+
+## Git, artifacts, and conduct
+
+Preserve pre-existing local modifications and do not modify the configured Git
+identity. Do not add `Co-authored-by`, "Generated by AI", or similar trailers
+unless explicitly requested. Make commits, rebases, tags, and pushes only when
+authorized. Keep temporary analysis outside the repository or under an ignored
+path, and do not include build artifacts, binaries, or temporary files. Keep
+workflows manual-only (`workflow_dispatch`) with immutable action pins.
+Follow [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
