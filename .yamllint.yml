@@ -1,0 +1,12 @@
+---
+extends: default
+
+rules:
+  # Existing workflow comments use a single space before the release note.
+  comments:
+    min-spaces-from-content: 1
+  document-start: disable
+  line-length: disable
+  # GitHub Actions uses the YAML 1.2 key `on`, which YAML 1.1 lints as truthy.
+  truthy:
+    check-keys: false
