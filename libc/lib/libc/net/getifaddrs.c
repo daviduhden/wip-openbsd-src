@@ -63,7 +63,7 @@ getifaddrs(struct ifaddrs **pif)
 	struct sockaddr_dl *dl;
 	struct sockaddr *sa;
 	u_short index = 0;
-	size_t len, alen, dlen, dsize;
+	size_t len, alen, dlen, dsize, roffset;
 
 	mib[0] = CTL_NET;
 	mib[1] = PF_ROUTE;
@@ -93,8 +93,15 @@ getifaddrs(struct ifaddrs **pif)
 	}
 
 	/* Calculate data buffer size */
-	for (next = buf; next < buf + needed; next += rtm->rtm_msglen) {
+	for (roffset = 0; roffset < needed;
+	    roffset += rtm->rtm_msglen) {
+		next = buf + roffset;
 		rtm = (struct rt_msghdr *)next;
+		if (rtm->rtm_msglen < sizeof(*rtm) ||
+		    rtm->rtm_msglen > needed - roffset) {
+			free(buf);
+			return (-1);
+		}
 		if (rtm->rtm_version != RTM_VERSION)
 			continue;
 		switch (rtm->rtm_type) {
@@ -185,8 +192,15 @@ getifaddrs(struct ifaddrs **pif)
 	data = proundup(data, sizeof(long long));
 
 	index = 0;
-	for (next = buf; next < buf + needed; next += rtm->rtm_msglen) {
+	for (roffset = 0; roffset < needed;
+	    roffset += rtm->rtm_msglen) {
+		next = buf + roffset;
 		rtm = (struct rt_msghdr *)next;
+		if (rtm->rtm_msglen < sizeof(*rtm) ||
+		    rtm->rtm_msglen > needed - roffset) {
+			free(buf);
+			return (-1);
+		}
 		if (rtm->rtm_version != RTM_VERSION)
 			continue;
 		switch (rtm->rtm_type) {

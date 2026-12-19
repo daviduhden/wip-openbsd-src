@@ -308,10 +308,12 @@ NukeToken(char **pstr)
 	char *next;
 	char *temp = NULL;
 
+	if (pstr == NULL)
+		return;
 	next = GetNextToken(*pstr, &tok);
 	if (next != NULL)
 		temp = strdup(next);
-	if (pstr && *pstr)
+	if (*pstr)
 		free(*pstr);
 	*pstr = temp;
 	if (tok)

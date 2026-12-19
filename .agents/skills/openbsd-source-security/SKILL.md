@@ -67,6 +67,9 @@ state precisely what was verified statically versus at runtime on OpenBSD.
 
 - Default `rmleadslash = 1`: leading `/` and leading `..` components are
   removed. `-P` disables this for pax; `tar -P` has different semantics.
+- For filename-based removals after `lstat(2)`/`stat(2)` identity checks,
+  use `unlinkat(AT_FDCWD, ...)` with `AT_REMOVEDIR` for directories and
+  preserve the checked device/inode before replacement of placeholder nodes.
 - Symlinks with absolute or `..` targets are deferred as `O_EXCL` placeholders
   and replaced after extraction with dev/ino verification.
 - `pmode` restoration must not restore setuid/setgid unless the chown succeeded

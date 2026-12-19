@@ -2374,7 +2374,7 @@ rd_time(struct timespec *ts, const char *keyword, char *p)
 			paxwarn(1, "%s contains non-digit", keyword);
 			return -1;
 		}
-		ts->tv_nsec += (*q - '0') * multiplier;
+		ts->tv_nsec += (long)(*q - '0') * multiplier;
 		multiplier /= 10;
 	}
 

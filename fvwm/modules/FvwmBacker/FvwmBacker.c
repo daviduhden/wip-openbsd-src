@@ -368,7 +368,7 @@ AddCommand(char *string)
 			tmp++;
 		*tmp = 0;
 		commands[num].type = 1;
-		commands[num].solidColor = (!color || !*color) ?
+		commands[num].solidColor = (*color == '\0') ?
 		    BlackPixel(dpy, screen) :
 		    GetColor(color);
 #ifdef LOGFILE

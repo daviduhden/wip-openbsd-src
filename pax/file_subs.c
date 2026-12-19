@@ -306,12 +306,12 @@ mk_link(char *to, struct stat *to_sb, char *from, int ign)
 		 * try to get rid of the file, based on the type
 		 */
 		if (S_ISDIR(sb.st_mode)) {
-			if (rmdir(from) == -1) {
+			if (unlinkat(AT_FDCWD, from, AT_REMOVEDIR) == -1) {
 				syswarn(1, errno, "Unable to remove %s", from);
 				return (-1);
 			}
 			delete_dir(sb.st_dev, sb.st_ino);
-		} else if (unlink(from) == -1) {
+		} else if (unlinkat(AT_FDCWD, from, 0) == -1) {
 			if (!ign) {
 				syswarn(1, errno, "Unable to remove %s", from);
 				return (-1);
@@ -569,7 +569,7 @@ unlnk_exist(char *name, int type)
 		 * try to remove a directory, if it fails and we were going to
 		 * create a directory anyway, tell the caller (return a 1)
 		 */
-		if (rmdir(name) == -1) {
+		if (unlinkat(AT_FDCWD, name, AT_REMOVEDIR) == -1) {
 			if (type == PAX_DIR)
 				return (1);
 			syswarn(
@@ -583,7 +583,7 @@ unlnk_exist(char *name, int type)
 	/*
 	 * try to get rid of all non-directory type nodes
 	 */
-	if (unlink(name) == -1) {
+	if (unlinkat(AT_FDCWD, name, 0) == -1) {
 		syswarn(1, errno, "Could not unlink %s", name);
 		return (-1);
 	}

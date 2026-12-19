@@ -156,13 +156,20 @@ ParseBindEntry(XEvent *eventp, Window w, FvwmWindow *tmp_win,
 	/*
 	** strip leading whitespace from action if necessary
 	*/
+	if (action == NULL) {
+		if (fKey)
+			remove_binding(contexts, mods, 0, keysym, 0);
+		else
+			remove_binding(contexts, mods, button, 0, 1);
+		return;
+	}
 	while (*action && (*action == ' ' || *action == '\t'))
 		action++;
 
 	/*
 	** is this an unbind request?
 	*/
-	if (!action || action[0] == '-') {
+	if (action[0] == '-') {
 		if (fKey)
 			remove_binding(contexts, mods, 0, keysym, 0);
 		else

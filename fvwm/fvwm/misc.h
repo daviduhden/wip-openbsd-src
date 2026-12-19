@@ -490,6 +490,7 @@ void CoerceEnterNotifyOnCurrentWindow(void);
 #define INFO 0
 #define WARN (1)
 #define ERR (2)
-void	      fvwm_msg(int type, const char *id, const char *msg, ...);
+void	      fvwm_msg(int type, const char *id, const char *msg, ...)
+		    __attribute__((format(printf, 3, 4)));
 
 #endif /* MISC_H */

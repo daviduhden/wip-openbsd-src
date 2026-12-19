@@ -269,18 +269,20 @@ __find_bigpair(HTAB *hashp, BUFHEAD *bufp, int ndx, char *key, int size)
 {
 	u_int16_t *bp;
 	char *p;
-	int ksize;
-	u_int16_t bytes;
+	size_t ksize;
+	size_t bytes;
 	char *kkey;
 
 	bp = (u_int16_t *)bufp->page;
 	p = bufp->page;
-	ksize = size;
+	if (size < 0)
+		return (-2);
+	ksize = (size_t)size;
 	kkey = key;
 
-	for (bytes = hashp->BSIZE - bp[ndx];
-	    bytes <= size && bp[ndx + 1] == PARTIAL_KEY;
-	    bytes = hashp->BSIZE - bp[ndx]) {
+	for (bytes = (size_t)(hashp->BSIZE - bp[ndx]);
+	    bytes <= ksize && bp[ndx + 1] == PARTIAL_KEY;
+	    bytes = (size_t)(hashp->BSIZE - bp[ndx])) {
 		if (memcmp(p + bp[ndx], kkey, bytes))
 			return (-2);
 		kkey += bytes;
