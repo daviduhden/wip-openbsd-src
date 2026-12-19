@@ -127,11 +127,6 @@ ProcessNewStyle(XEvent *eventp, Window w, FvwmWindow *tmp_win,
 	}
 
 	SKIPSPACE; /* skip over white space */
-
-	if (restofline == NULL) {
-		free(tname.name);
-		return;
-	}
 	while ((*restofline != 0) && (*restofline != '\n')) {
 		SKIPSPACE; /* skip white space */
 		/* It might make more sense to capture the whole word, fix its

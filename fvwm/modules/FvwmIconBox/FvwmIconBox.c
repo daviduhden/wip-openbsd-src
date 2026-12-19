@@ -1687,11 +1687,13 @@ parseicon(char *tline)
 	}
 
 	/* skip windowname, based on strpcpy3 of configure.c */
-	while ((*tline != '"') && (tline != NULL))
+	if (tline == NULL)
+		return;
+	while (*tline != '"')
 		tline++;
 	if (*tline != 0)
 		tline++;
-	while ((*tline != '"') && (tline != NULL))
+	while (*tline != '"')
 		tline++;
 	if (*tline == 0) {
 		free(tmp->name);

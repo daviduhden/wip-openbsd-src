@@ -823,7 +823,7 @@ sltab_process_one(
 	    sb.st_ino != s->sli_ino || sb.st_dev != s->sli_dev)
 		return (0);
 
-	if (unlink(path) && errno != ENOENT) {
+	if (unlinkat(AT_FDCWD, path, 0) && errno != ENOENT) {
 		if (!in_sig)
 			syswarn(1, errno, "deferred symlink removal");
 		return (0);

@@ -182,11 +182,12 @@ icdb_open(const char *name, int flags, uint32_t version)
 
 	indexsize = info->indexsize;
 	idxmask = indexsize - 1;
-	idxlen = indexsize * sizeof(uint32_t);
-	baseoff = sizeof(*info) + idxlen * info->nkeys;
+	idxlen = (uint32_t)((size_t)indexsize * sizeof(uint32_t));
+	baseoff = sizeof(*info) + (uint32_t)((size_t)idxlen * info->nkeys);
 
 	for (i = 0; i < info->nkeys; i++)
-		db->idxdata[i] = ptr + sizeof(*info) + i * idxlen;
+		db->idxdata[i] = ptr + sizeof(*info) +
+		    (size_t)i * idxlen;
 	db->entries = ptr + baseoff;
 	db->maplen = sb.st_size;
 	db->fd = fd;
@@ -209,7 +210,8 @@ icdb_get(struct icdb *db, void *entry, uint32_t idx)
 {
 	uint32_t entrysize = db->info->entrysize;
 
-	memcpy(entry, (uint8_t *)db->entries + idx * entrysize, entrysize);
+	memcpy(entry, (uint8_t *)db->entries + (size_t)idx * entrysize,
+	    entrysize);
 	return 0;
 }
 DEF_WEAK(icdb_get);
@@ -273,12 +275,14 @@ icdb_update(struct icdb *db, const void *entry, int offset)
 	indexsize = info->indexsize;
 	idxmask = indexsize - 1;
 	idxlen = indexsize * sizeof(uint32_t);
-	baseoff = sizeof(*info) + idxlen * info->nkeys;
+	baseoff = sizeof(*info) +
+	    (uint32_t)((size_t)idxlen * info->nkeys);
 
-	memcpy((uint8_t *)db->entries + offset * entrysize, entry, entrysize);
+	memcpy((uint8_t *)db->entries + (size_t)offset * entrysize,
+	    entry, entrysize);
 	if (db->fd != -1) {
-		msync((uint8_t *)db->entries + offset * entrysize, entrysize,
-		    MS_SYNC);
+		msync((uint8_t *)db->entries + (size_t)offset * entrysize,
+		    entrysize, MS_SYNC);
 	}
 	return 0;
 }
@@ -298,7 +302,8 @@ icdb_add(struct icdb *db, const void *entry)
 		db->allocated = amt;
 		db->entries = p;
 	}
-	memcpy((uint8_t *)db->entries + info->nentries * entrysize,
+	memcpy((uint8_t *)db->entries +
+	    (size_t)info->nentries * entrysize,
 	    entry, entrysize);
 	info->nentries++;
 	return 0;
@@ -315,7 +320,7 @@ icdb_rehash(struct icdb *db)
 
 	indexsize = info->indexsize = roundup(info->nentries);
 	idxmask = indexsize - 1;
-	idxlen = sizeof(uint32_t) * indexsize;
+	idxlen = (uint32_t)((size_t)sizeof(uint32_t) * indexsize);
 
 	arc4random_buf(&info->siphashkey, sizeof(info->siphashkey));
 
@@ -331,7 +336,7 @@ icdb_rehash(struct icdb *db)
 		for (i = 0; i < info->nkeys; i++) {
 			uint32_t *idxdata = db->idxdata[i];
 			uint64_t hash = SipHash24(&info->siphashkey,
-			    (uint8_t *)db->entries + j * entrysize +
+			    (uint8_t *)db->entries + (size_t)j * entrysize +
 			    info->keyoffset[i], info->keysize[i]);
 			while (idxdata[hash & idxmask] != -1)
 				hash = SipHash24(&info->siphashkey, &hash, sizeof(hash));
@@ -364,9 +369,15 @@ icdb_save(struct icdb *db, int fd)
 		if (write(fd, db->idxdata[i], idxlen) != idxlen)
 			return -1;
 	}
-	if (write(fd, db->entries, info->nentries * entrysize) !=
-	    info->nentries * entrysize)
-		return -1;
+	{
+		if (entrysize == 0)
+			return (-1);
+		size_t total = (size_t)info->nentries * entrysize;
+		if (total / entrysize != info->nentries)
+			return (-1);
+		if (write(fd, db->entries, total) != total)
+			return (-1);
+	}
 	return 0;
 }
 DEF_WEAK(icdb_save);
