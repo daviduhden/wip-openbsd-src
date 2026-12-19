@@ -124,7 +124,7 @@ _rthread_rwlock_timedrdlock(pthread_rwlock_t *rwlockp, int trywait,
 		return (error);
 
 	rwlock = *rwlockp;
-	_rthread_debug(5, "%p: rwlock_%srdlock %p (%u)\n", self,
+	_rthread_debug(5, "%p: rwlock_%srdlock %p (%u)\n", (void *)self,
 	    (timed ? "timed" : (trywait ? "try" : "")), (void *)rwlock,
 	    rwlock->value);
 
@@ -201,7 +201,7 @@ _rthread_rwlock_timedwrlock(pthread_rwlock_t *rwlockp, int trywait,
 		return (error);
 
 	rwlock = *rwlockp;
-	_rthread_debug(5, "%p: rwlock_%swrlock %p (%u)\n", self,
+	_rthread_debug(5, "%p: rwlock_%swrlock %p (%u)\n", (void *)self,
 	    (timed ? "timed" : (trywait ? "try" : "")), (void *)rwlock,
 	    rwlock->value);
 
@@ -261,7 +261,8 @@ pthread_rwlock_unlock(pthread_rwlock_t *rwlockp)
 	unsigned int val, new;
 
 	rwlock = *rwlockp;
-	_rthread_debug(5, "%p: rwlock_unlock %p\n", self, (void *)rwlock);
+	_rthread_debug(5, "%p: rwlock_unlock %p\n", (void *)self,
+	    (void *)rwlock);
 
 	membar_exit_before_atomic();
 	do {

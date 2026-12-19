@@ -366,7 +366,7 @@ main(int argc, char **argv)
 	Scr.Root = RootWindow(dpy, Scr.screen);
 	if (Scr.Root == None) {
 		fvwm_msg(ERR, "main", "Screen %d is not a valid screen",
-		    (char *)Scr.screen);
+		    Scr.screen);
 		exit(1);
 	}
 

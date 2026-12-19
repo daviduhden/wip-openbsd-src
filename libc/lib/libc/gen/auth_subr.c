@@ -1025,8 +1025,8 @@ _recv_fd(auth_session_t *as, int fd)
 			syslog(LOG_ERR, "unexpected cmsg_type %d",
 			    cmp->cmsg_type);
 		else if (cmp->cmsg_len != CMSG_LEN(sizeof(int)))
-			syslog(LOG_ERR, "bad cmsg_len %d",
-			    cmp->cmsg_len);
+			syslog(LOG_ERR, "bad cmsg_len %zu",
+			    (size_t)cmp->cmsg_len);
 		else {
 			if (as->fd != -1)
 				close(as->fd);

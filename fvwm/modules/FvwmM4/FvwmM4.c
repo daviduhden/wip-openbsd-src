@@ -231,6 +231,23 @@ shell_safe_path(const char *path)
 	return 1;
 }
 
+/*
+ * Arguments used in the popen(3) command must not contain shell
+ * metacharacters.  Keep the accepted character set intentionally narrow.
+ */
+static int
+shell_safe_argument(const char *arg)
+{
+	const unsigned char *p = (const unsigned char *)arg;
+
+	if (*p == '\0')
+		return 0;
+	for (; *p != '\0'; p++)
+		if (!isalnum(*p) && strchr("_./-+ =,:", *p) == NULL)
+			return 0;
+	return 1;
+}
+
 static char *
 m4_defs(Display *display, const char *host, char *m4_options, char *config_file)
 {
@@ -247,6 +264,13 @@ m4_defs(Display *display, const char *host, char *m4_options, char *config_file)
 	struct passwd  *pwent;
 	/* Generate a temporary filename.  Honor the TMPDIR environment
 	   variable, if set. Hope nobody deletes this file! */
+
+	if (!shell_safe_argument(m4_prog) ||
+	    !shell_safe_argument(m4_options)) {
+		fprintf(stderr,
+		    "FvwmM4: unsafe character in m4 program or options\n");
+		exit(0377);
+	}
 
 	if (m4_outfile[0] == '\0') {
 		const char *tmpdir = getenv("TMPDIR");

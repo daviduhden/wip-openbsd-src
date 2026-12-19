@@ -79,7 +79,7 @@ _rthread_cond_timedwait(pthread_cond_t cond, pthread_mutex_t *mutexp,
 	int seq = cond->seq;
 	PREP_CANCEL_POINT(tib);
 
-	_rthread_debug(5, "%p: cond_timed %p,%p (%p)\n", self,
+	_rthread_debug(5, "%p: cond_timed %p,%p (%p)\n", (void *)self,
 	    (void *)cond, (void *)mutex, (void *)mutex->owner);
 
 	ENTER_DELAYED_CANCEL_POINT(tib, self);
@@ -177,7 +177,8 @@ pthread_cond_signal(pthread_cond_t *condp)
 	atomic_inc_int(&cond->seq);
 	count = _wake(&cond->seq, 1);
 
-	_rthread_debug(5, "%p: cond_signal %p, %d awaken\n", pthread_self(),
+	_rthread_debug(5, "%p: cond_signal %p, %d awaken\n",
+	    (void *)pthread_self(),
 	    (void *)cond, count);
 
 	return (0);
@@ -201,7 +202,8 @@ pthread_cond_broadcast(pthread_cond_t *condp)
 	count = _wake(&cond->seq, INT_MAX);
 #endif
 
-	_rthread_debug(5, "%p: cond_broadcast %p, %d awaken\n", pthread_self(),
+	_rthread_debug(5, "%p: cond_broadcast %p, %d awaken\n",
+	    (void *)pthread_self(),
 	    (void *)cond, count);
 
 	return (0);

@@ -50,12 +50,11 @@ handler(int sig)
 	return;
 }
 
-static void *
+static void
 garbage(void)
 {
 	char buf[20];
 	strlcpy(buf, "012354678901235467890123546789", sizeof buf);
-	return buf;
 }
 
 int

@@ -72,7 +72,7 @@ test_fflush_ungetwc0(void)
 	assert(fgetwc(fp) == L'\u263a');
 
 	/* can read reset of that */
-	fgetws(buf, sizeof(buf), fp);
+	fgetws(buf, sizeof(buf) / sizeof(buf[0]), fp);
 	assert(wcscmp(buf, L" \u4e16\u754c\n") == 0);
 
 	r = fclose(fp);
