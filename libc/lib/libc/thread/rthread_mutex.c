@@ -160,7 +160,7 @@ _rthread_mutex_timedlock(pthread_mutex_t *mutexp, int trywait,
 	}
 
 	mutex = *mutexp;
-	_rthread_debug(5, "%p: mutex_%slock %p (%p)\n", self,
+	_rthread_debug(5, "%p: mutex_%slock %p (%p)\n", (void *)self,
 	    (timed ? "timed" : (trywait ? "try" : "")), (void *)mutex,
 	    (void *)mutex->owner);
 
@@ -242,11 +242,13 @@ pthread_mutex_unlock(pthread_mutex_t *mutexp)
 #endif
 
 	mutex = *mutexp;
-	_rthread_debug(5, "%p: mutex_unlock %p (%p)\n", self, (void *)mutex,
+	_rthread_debug(5, "%p: mutex_unlock %p (%p)\n", (void *)self,
+	    (void *)mutex,
 	    (void *)mutex->owner);
 
 	if (mutex->owner != self) {
-	_rthread_debug(5, "%p: different owner %p (%p)\n", self, (void *)mutex,
+	_rthread_debug(5, "%p: different owner %p (%p)\n", (void *)self,
+	    (void *)mutex,
 	    (void *)mutex->owner);
 		if (mutex->type == PTHREAD_MUTEX_ERRORCHECK ||
 		    mutex->type == PTHREAD_MUTEX_RECURSIVE) {

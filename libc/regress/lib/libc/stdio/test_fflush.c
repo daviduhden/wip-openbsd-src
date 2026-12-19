@@ -257,7 +257,7 @@ test_fflush_read5(void)
 	assert(fgetwc(fp) == L'\u263a');
 
 	/* can read reset of that */
-	fgetws(buf, sizeof(buf), fp);
+	fgetws(buf, sizeof(buf) / sizeof(buf[0]), fp);
 	assert(wcscmp(buf, L" \u4e16\u754c\n") == 0);
 
 	r = fclose(fp);
@@ -286,7 +286,7 @@ test_fflush_read5(void)
 	/* fllush() clears the all pushed back chars */
 
 	/* can read rest of that */
-	fgetws(buf, sizeof(buf), fp);
+	fgetws(buf, sizeof(buf) / sizeof(buf[0]), fp);
 	assert(wcscmp(buf, L" \u4e16\u754c\n") == 0);
 	r = fclose(fp);
 	assert(r == 0);

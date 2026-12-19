@@ -15,6 +15,7 @@
 // clang-format off
 #include <X11/Intrinsic.h>
 #include <ctype.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -291,7 +292,7 @@ alloc_buttonlist(button_info *ub, int num)
 
 	if (num >= ub->c->allocated_buttons) {
 		old = ub->c->allocated_buttons;
-		if (num < old || old + 32 < old) {
+		if (num < old || old > INT_MAX - 32) {
 			fprintf(stderr,
 			    "%s: Too many buttons, integer overflow\n", MyName);
 			exit(1);
