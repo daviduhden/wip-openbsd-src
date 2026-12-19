@@ -59,3 +59,12 @@ fvwm/modules/FvwmTalk/FvwmTalk_debug
 fvwm/modules/FvwmWinList/FvwmWinList
 fvwm/modules/FvwmWinList/FvwmWinList_debug
 fvwm/sample.fvwmrc/.fvwmrc
+
+# Local environment files and credentials (use GitHub Actions secrets)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
