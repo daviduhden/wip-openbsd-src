@@ -827,7 +827,7 @@ match_string(button_info **uberb, char *s)
 			}
 			s = trimleft(s);
 		}
-		if (s != NULL && *s != '\0') {
+		if (*s != '\0') {
 			s++;
 			s = trimleft(s);
 		}
