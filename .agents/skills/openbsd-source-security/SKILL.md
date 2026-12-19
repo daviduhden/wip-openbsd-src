@@ -87,7 +87,8 @@ state precisely what was verified statically versus at runtime on OpenBSD.
 - X11 properties are untrusted even from the same session. Check
   `actual_format`, `actual_type`, and `nitems` before casting.
 - `FvwmM4` interpolates `TMPDIR`/`-outfile` into a shell command; reject unsafe
-  characters or quote correctly.
+  characters or quote correctly.  Also reject unsafe shell characters in
+  `-m4-program` and `-m4-options` before constructing `popen(3)` commands.
 
 ### ext4fs
 
