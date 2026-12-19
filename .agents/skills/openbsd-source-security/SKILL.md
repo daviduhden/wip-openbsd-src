@@ -171,14 +171,17 @@ link, and advisory procedure aligned. Secret scanning and push protection are
 enabled remotely; never commit credentials, use Actions secrets, and do not
 rewrite history or dismiss alerts to hide a leak. `.gitignore` excludes local
 environment and key files. Non-provider secret patterns and validity checks
-are administrative settings documented in `docs/GITHUB-SECURITY.md`; validity
-checks require an organization-owned repository with GitHub Secret Protection.
+are administrative settings documented in `docs/GITHUB-SECURITY.md`;
+partner-pattern validity checks may require an organization-owned repository
+with GitHub Secret Protection, so verify plan availability before enabling
+them.
 
 Validate statically with `actionlint .github/workflows/*.yml`, `yamllint` on
-tracked YAML configurations, `perl -c scripts/shellcheck-to-sarif.pl`, and
-`git diff`; never treat a static pass as a workflow run, remote SARIF upload,
-or runtime proof of the action's behavior. Read-only remote verification
-commands and pending administrative steps are in `docs/GITHUB-SECURITY.md`.
+tracked YAML configurations (using the repository `.yamllint.yml`),
+`perl -c scripts/shellcheck-to-sarif.pl`, and `git diff`; never treat a static
+pass as a workflow run, remote SARIF upload, or runtime proof of the action's
+behavior. Read-only remote verification commands and pending administrative
+steps are in `docs/GITHUB-SECURITY.md`.
 
 ## Verification on OpenBSD
 

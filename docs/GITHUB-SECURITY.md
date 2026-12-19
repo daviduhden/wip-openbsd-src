@@ -50,21 +50,21 @@ this repository cannot enable or verify remote features by itself.
 
 | Feature | State | Notes |
 | --- | --- | --- |
-| Security Policy | Configured locally | `.github/SECURITY.md` and issue template links; GitHub recognizes it after push to `main` |
+| Security Policy | Pushed to `main`; pending UI confirmation | `.github/SECURITY.md` and issue template links are on `main`; confirm rendering in the GitHub Security tab |
 | Private Vulnerability Reporting | Enabled and verified | `GET /repos/daviduhden/wip-openbsd-src/private-vulnerability-reporting` returned `{"enabled":true}` |
 | Security Advisories | Available | Private reporting is enabled; no published advisories at audit time |
 | Dependabot alerts | Enabled and verified | `GET .../vulnerability-alerts` returned `204`; zero alerts at audit time |
 | Dependabot security updates | Enabled and verified | Repository `security_and_analysis.dependabot_security_updates` is `enabled` |
-| Dependabot version updates | Configured locally | `.github/dependabot.yml` for `github-actions`; remote validation is pending the next push |
+| Dependabot version updates | Enabled and verified | `.github/dependabot.yml` for `github-actions`; the Dependabot Updates run for `cf97126` succeeded |
 | Dependency graph | Enabled and verified | Public repository graph is enabled; SBOM API lists `actions/checkout` and the repository |
-| Dependency Review | Configured locally | `.github/workflows/dependency-review.yml`; remote validation pending a pull request run |
+| Dependency Review | Configured; pending pull request run | `.github/workflows/dependency-review.yml` is active; no pull request has triggered it yet |
 | Code Scanning | Enabled and verified | 44 historical alerts, all dismissed; no open alerts at audit time |
 | CodeQL | Enabled and verified | Default setup is `configured` for `actions` and `c-cpp`, default query suite, weekly schedule |
-| SARIF integration | Configured locally | ShellCheck SARIF workflow with category `shellcheck`; remote upload pending a workflow run |
+| SARIF integration | Enabled and verified | ShellCheck workflow run for `cf97126` succeeded and uploaded a `shellcheck` analysis with zero findings |
 | Secret scanning | Enabled and verified | Repository `security_and_analysis.secret_scanning` is `enabled`; zero alerts at audit time |
 | Push protection | Enabled and verified | Repository `security_and_analysis.secret_scanning_push_protection` is `enabled` |
 | Non-provider secret patterns | Disabled | Requires maintainer decision and plan verification |
-| Secret validity checks | Unavailable on current plan | Requires organization-owned repository with GitHub Secret Protection |
+| Secret validity checks | Disabled | Repository setting is disabled; partner-pattern validity checks may require GitHub Secret Protection for organization-owned repositories |
 | GitHub Actions hardening | Partially configured | Workflows use minimal permissions, SHA pins, comments, timeouts, concurrency, and no persisted credentials; repository-level SHA pinning enforcement is still disabled |
 | Artifact attestations | Not applicable | No release artifacts or publishing workflow |
 | SBOM | Not applicable for release artifacts | Dependency graph SBOM exists; no release SBOM is published |
@@ -175,10 +175,11 @@ gh api --method PATCH repos/daviduhden/wip-openbsd-src --input - <<'EOF'
 EOF
 ```
 
-Secret scanning validity checks require an organization-owned repository with
-GitHub Secret Protection and are not available for this personal public
-repository. Do not configure custom secret scanning patterns unless a
-repository-specific token format actually exists.
+Validity checks are disabled in this repository. Partner-pattern validity
+checks may require GitHub Secret Protection for organization-owned
+repositories; verify availability for this personal public repository in
+settings before enabling. Do not configure custom secret scanning patterns
+unless a repository-specific token format actually exists.
 
 ### Protect the main branch without blocking a single maintainer
 
@@ -249,6 +250,10 @@ perl -c scripts/shellcheck-to-sarif.pl
 prove tests/agent_knowledge_validator/test_validator.pl
 perl scripts/validate-agent-knowledge.pl --scope worktree
 ```
+
+`yamllint` reads the repository's `.yamllint.yml`, which keeps the existing
+single-space action comment style and YAML 1.2 `on` keys while still checking
+the rest of the default rules.
 
 Never treat local validation as proof that a remote workflow run, SARIF
 upload, or administrative setting succeeded.

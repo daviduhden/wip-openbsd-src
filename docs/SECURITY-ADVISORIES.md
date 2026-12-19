@@ -9,8 +9,10 @@ vulnerability reports and GitHub Security Advisories. Reporters should follow
 GitHub Private Vulnerability Reporting is enabled for
 `daviduhden/wip-openbsd-src`. Reports submitted through
 <https://github.com/daviduhden/wip-openbsd-src/security/advisories/new> create
-a private draft advisory and discussion visible to the reporter and repository
-maintainers.
+a private vulnerability report in `Triage` status with a discussion visible
+to the reporter and repository maintainers. After triage, the maintainer can
+accept the report and open it as a draft repository security advisory to
+prepare and fix the issue privately.
 
 Keep vulnerability details out of public issues, pull requests, commit
 messages, build logs, CI artifacts, and public documentation. Do not include
@@ -22,8 +24,9 @@ the issuing service, and replace it through the approved secret channel.
 
 1. **Triage privately.** Review the private report in the repository's
    Security and quality view, confirm reproducibility and scope, and note the
-   affected component, OpenBSD target, and commit or branch. Keep discussion
-   in the draft advisory or its private temporary fork.
+   affected component, OpenBSD target, and commit or branch. Accept the report
+   and open it as a draft repository advisory when confirmed. Keep discussion
+   in the private report, draft advisory, or their private temporary fork.
 2. **Prepare the fix privately.** Use a temporary private fork from the
    advisory to develop the patch. Add or update regression tests where
    feasible, and run the relevant host tests and static checks. For OpenBSD
@@ -43,8 +46,9 @@ the issuing service, and replace it through the approved secret channel.
    no workflow or automated process requests one. Do not request a CVE if
    another CNA covers the affected component or if a CVE is not warranted.
 6. **Merge and publish the fix.** Merge the tested fix to `main`, then update
-   relevant component documentation or changelogs so they agree with the
-   advisory. Avoid publishing exploit details or secrets in the public patch.
+   relevant component documentation or any existing changelog files so they
+   agree with the advisory. Avoid publishing exploit details or secrets in the
+   public patch.
 7. **Publish the advisory.** Publish the repository security advisory with:
    - affected versions or commit ranges;
    - fixed versions, tags, or commit SHAs;
@@ -55,10 +59,10 @@ the issuing service, and replace it through the approved secret channel.
    Published advisories appear at
    <https://github.com/daviduhden/wip-openbsd-src/security/advisories>. GitHub
    may add reviewed advisories to the GitHub Advisory Database.
-8. **Keep records consistent.** Ensure the advisory, fixed commit or tag,
-   component changelog, and release notes describe the same issue and
-   versions. If a published advisory needs correction, edit the advisory and
-   note the correction rather than opening a public issue with sensitive
+8. **Keep records consistent.** Ensure the advisory, fixed commit or tag, and
+   any existing component changelog or release notes describe the same issue
+   and versions. If a published advisory needs correction, edit the advisory
+   and note the correction rather than opening a public issue with sensitive
    details.
 
 ## Sensitive data handling
