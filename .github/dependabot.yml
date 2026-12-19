@@ -1,0 +1,22 @@
+version: 2
+
+updates:
+  # The repository has no package-manager manifests; GitHub Actions are the
+  # only supported Dependabot ecosystem present.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 3
+    groups:
+      github-actions-minor-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
