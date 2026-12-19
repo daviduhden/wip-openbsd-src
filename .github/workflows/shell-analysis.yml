@@ -1,0 +1,77 @@
+name: Shell Analysis
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shellcheck-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shellcheck:
+    name: ShellCheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install ShellCheck
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck
+
+      - name: Run ShellCheck and convert results to SARIF
+        run: |
+          mapfile -d '' -t tracked < <(git ls-files -z)
+          scripts=()
+          for file in "${tracked[@]}"; do
+            [ -f "$file" ] || continue
+            case "$file" in
+              *.sh|*.ksh|*.bash)
+                scripts+=("$file")
+                continue
+                ;;
+            esac
+            if [ ! -x "$file" ]; then
+              case "$file" in
+                *.subr|*.test) ;;
+                *) continue ;;
+              esac
+            fi
+            IFS= read -r first < "$file" || true
+            if [[ "$first" =~ ^#!.*(/|[[:space:]])(ba|da|k|z)?sh([[:space:]]|$) ]]; then
+              scripts+=("$file")
+            fi
+          done
+          if [ "${#scripts[@]}" -eq 0 ]; then
+            echo "No shell scripts found" >&2
+            exit 1
+          fi
+          status=0
+          shellcheck -f json "${scripts[@]}" > shellcheck.json || status=$?
+          if [ "$status" -gt 1 ]; then
+            echo "ShellCheck could not analyze the scripts (exit $status)" >&2
+            exit "$status"
+          fi
+          perl scripts/shellcheck-to-sarif.pl shellcheck.json shellcheck.sarif
+
+      - name: Upload SARIF results
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: shellcheck.sarif
+          category: shellcheck
