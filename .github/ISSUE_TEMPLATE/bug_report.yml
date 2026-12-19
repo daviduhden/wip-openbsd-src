@@ -1,0 +1,63 @@
+name: Bug report
+description: Report a non-security bug in a component, build script, or documentation
+title: "[Bug]: "
+labels:
+  - "bug"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not report security vulnerabilities here.** Use the private
+        vulnerability reporting link on the new issue page, or see
+        [SECURITY.md](https://github.com/daviduhden/wip-openbsd-src/blob/main/.github/SECURITY.md).
+        Remove secrets, tokens, and private data from logs and reproductions.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - pax (pax, tar, cpio)
+        - fvwm
+        - ext4fs
+        - libc
+        - stdckdint
+        - build, validation, or GitHub tooling
+        - documentation
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OpenBSD release, architecture, compiler, and relevant build or host details.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      description: Minimal commands, inputs, or configuration needed to reproduce the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual behavior
+      description: What you expected to happen and what happened instead.
+    validations:
+      required: true
+  - type: checkboxes
+    id: security
+    attributes:
+      label: Security check
+      options:
+        - label: I have not included vulnerability details or secret values in this report.
+          required: true

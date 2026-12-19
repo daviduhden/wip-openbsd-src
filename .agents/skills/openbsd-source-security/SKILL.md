@@ -121,23 +121,64 @@ state precisely what was verified statically versus at runtime on OpenBSD.
   metadata written by replay.
 - Widen shifts through `u_int64_t` where the on-disk field is unsigned.
 
-### GitHub Actions supply chain
+### GitHub security and Actions supply chain
 
-The repository workflow is `.github/workflows/agent-knowledge-validation.yml`.
-Third-party actions are pinned by full commit SHA and carry the reviewed
-release in a trailing comment. Current verified pins (2026-11-07):
+Repository workflows:
+
+- `.github/workflows/agent-knowledge-validation.yml`: manual validation only
+  (`workflow_dispatch`), `contents: read`, and a job timeout.
+- `.github/workflows/dependency-review.yml`: runs on `pull_request` targeting
+  `main` because Dependency Review requires that event; `contents: read` only.
+- `.github/workflows/shell-analysis.yml`: runs ShellCheck on tracked shell
+  scripts and uploads SARIF for `pull_request`, `push` to `main`, and manual
+  dispatch. The job grants `security-events: write` only where uploading SARIF
+  requires it. Do not switch it to `pull_request_target`.
+
+Keep validation workflows manual-only. Security workflows may use only the
+event triggers their feature requires, and must not add `pull_request_target`
+or expose repository secrets to fork code.
+
+All external actions are pinned by full commit SHA with the reviewed release
+in a trailing comment. Current verified pins (2026-12-19):
 
 | Action | Release | Commit SHA |
 | --- | --- | --- |
 | `actions/checkout` | `v7.0.1` | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| `actions/dependency-review-action` | `v5.0.1` | `bbc44d14a204704ccc493733616cd1e93a0321ec` |
+| `github/codeql-action/upload-sarif` | `v4.39.7` | `536ab0cf61cdc964bbc218ac93b5274e7c297b2c` |
 
 Review a pin update as a supply-chain change: confirm the stable release and
 its immutable commit, replace the SHA and version comment together, and do
-not alter triggers, permissions, job names, concurrency, or step behavior.
-Do not add automatic triggers. Validate statically with
-`actionlint .github/workflows/*.yml`, `yamllint` when a tracked configuration
-exists, and `git diff`; never treat a static pass as a workflow run or as
-runtime proof of the action's behavior.
+not alter unrelated triggers, permissions, job names, concurrency, or step
+behavior. `.github/dependabot.yml` updates the `github-actions` ecosystem
+weekly; minor and patch version updates are grouped, major updates remain
+separate, and the open version-update limit is three. Dependabot updates the
+SHA and adjacent version comment together. Dependabot alerts do not cover
+SHA-pinned actions, so review version-update pull requests and published
+action advisories explicitly. Never unpin an action to obtain alerts.
+
+CodeQL default setup is enabled remotely for `actions` and `c-cpp`; do not add
+an advanced CodeQL workflow or `.github/codeql/codeql-config.yml` at the same
+time. ShellCheck results are converted by `scripts/shellcheck-to-sarif.pl`
+and uploaded under the `shellcheck` category. Keep `license-check: false` in
+Dependency Review unless the project adopts an explicit dependency license
+policy; no package manifests exist here.
+
+Security reporting uses GitHub Private Vulnerability Reporting, enabled
+remotely. `.github/SECURITY.md`, `.github/ISSUE_TEMPLATE/`, and
+`docs/SECURITY-ADVISORIES.md` must keep public issue warnings, private report
+link, and advisory procedure aligned. Secret scanning and push protection are
+enabled remotely; never commit credentials, use Actions secrets, and do not
+rewrite history or dismiss alerts to hide a leak. `.gitignore` excludes local
+environment and key files. Non-provider secret patterns and validity checks
+are administrative settings documented in `docs/GITHUB-SECURITY.md`; validity
+checks require an organization-owned repository with GitHub Secret Protection.
+
+Validate statically with `actionlint .github/workflows/*.yml`, `yamllint` on
+tracked YAML configurations, `perl -c scripts/shellcheck-to-sarif.pl`, and
+`git diff`; never treat a static pass as a workflow run, remote SARIF upload,
+or runtime proof of the action's behavior. Read-only remote verification
+commands and pending administrative steps are in `docs/GITHUB-SECURITY.md`.
 
 ## Verification on OpenBSD
 
@@ -183,6 +224,9 @@ limitation explicitly.
 - `style(9)`: <https://man.openbsd.org/style.9>
 - OpenBSD security: <https://www.openbsd.org/security.html>
 - `ktrace(1)`, `kdump(1)`, `lastcomm(1)`
+- `.github/SECURITY.md`, `docs/SECURITY-ADVISORIES.md`,
+  `docs/GITHUB-SECURITY.md`
+- GitHub secure use reference: <https://docs.github.com/en/actions/reference/security/secure-use>
 
 ## Maintenance & Continuous Learning
 

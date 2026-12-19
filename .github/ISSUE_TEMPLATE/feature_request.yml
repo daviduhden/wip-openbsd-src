@@ -1,0 +1,49 @@
+name: Feature request
+description: Suggest an improvement to a component, build script, or documentation
+title: "[Feature]: "
+labels:
+  - "enhancement"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Do not report security vulnerabilities here.** Use the private
+        vulnerability reporting link on the new issue page, or see
+        [SECURITY.md](https://github.com/daviduhden/wip-openbsd-src/blob/main/.github/SECURITY.md).
+        Remove secrets, tokens, and private data from logs and examples.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - pax (pax, tar, cpio)
+        - fvwm
+        - ext4fs
+        - libc
+        - stdckdint
+        - build, validation, or GitHub tooling
+        - documentation
+        - other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What problem would this change solve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed change
+      description: Describe the expected behavior and any alternatives considered.
+    validations:
+      required: true
+  - type: checkboxes
+    id: security
+    attributes:
+      label: Security check
+      options:
+        - label: I have not included vulnerability details or secret values in this report.
+          required: true

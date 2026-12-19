@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/daviduhden/wip-openbsd-src/security/advisories/new
+    about: Report vulnerabilities privately with GitHub Private Vulnerability Reporting. Do not open a public issue.
+  - name: Read the security policy
+    url: https://github.com/daviduhden/wip-openbsd-src/blob/main/.github/SECURITY.md
+    about: Scope, supported versions, and coordinated disclosure details.

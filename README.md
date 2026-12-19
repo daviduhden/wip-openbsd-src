@@ -259,6 +259,13 @@ reporting and complete PipeRead delivery across message boundaries. See
 
 ## Security
 
+Report vulnerabilities privately through GitHub Private Vulnerability
+Reporting; see [.github/SECURITY.md](.github/SECURITY.md). Repository
+security automation includes CodeQL default setup, Dependabot, Dependency
+Review, secret scanning with push protection, and ShellCheck SARIF uploads;
+see [docs/GITHUB-SECURITY.md](docs/GITHUB-SECURITY.md) and
+[docs/SECURITY-ADVISORIES.md](docs/SECURITY-ADVISORIES.md).
+
 Processes that no longer execute programs use staged pledge(2).
 Launchers retain unveil where useful for their own pathname operations,
 but stay unpledged to allow execution without the removed promise.
